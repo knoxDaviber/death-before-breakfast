@@ -1,0 +1,5 @@
+__pycache__/
+*.log
+.ff*/
+test/*.png
+test/log.txt

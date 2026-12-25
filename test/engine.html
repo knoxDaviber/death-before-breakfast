@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Engine test</title><body><script>const HID=Math.random().toString(36).slice(2);document.write('<img hidden src="http://127.0.0.1:8092/'+HID+'">');const LOG=s=>fetch('http://127.0.0.1:8092/',{method:'POST',mode:'no-cors',body:HID+'|t: '+s})</script><pre id="o"></pre>
+<script>const send=s=>{document.getElementById('o').textContent+=s+'\n';return LOG(s)};onerror=(m,f,l)=>send('ERROR '+m+' '+f+':'+l)</script>
+<script src="../engine.js"></script>
+<script>
+for(const size of [5,6,7,8]){let t0=performance.now(),n=0,tries=0,worst=0,fail=0,covers=0,al=0,bad=0,hist={};
+ for(let i=0;i<150;i++){const a=performance.now();try{const c=Engine.makeCase('t'+i,size);n++;tries+=c.tries;
+  const alone=c.proof.filter(r=>!r.why.some(w=>w.type==='alibi')).length;hist[alone]=(hist[alone]||0)+1;
+  // independent checks against the simulated truth
+  if(c.loc[c.killer][c.tm]!==c.scene||c.loc[c.victim][c.tm]!==c.scene)bad++;
+  for(let p=0;p<size;p++)if(p!==c.killer&&c.loc[p][c.tm]===c.scene)bad++;
+  for(const l of c.lies){const w=c.stmt.some((r,q)=>q!==l.p&&r[l.t].room===l.claim&&!r[l.t].lie&&!r[l.t].seen.includes(l.p));if(l.cover===undefined&&!w)bad++;if(l.cover!==undefined)covers++;}
+  if(!c.window.includes(c.tm))bad++;
+ }catch(e){fail++;if(fail<3)send(String(e))}worst=Math.max(worst,performance.now()-a)}
+ send(`size ${size}: ok ${n} fail ${fail} bad ${bad} covers ${covers} avgTries ${(tries/n).toFixed(1)} avgMs ${((performance.now()-t0)/150).toFixed(1)} worstMs ${worst.toFixed(0)} unalibied ${JSON.stringify(hist)}`)}
+setTimeout(()=>LOG('done'),200);
+</script>

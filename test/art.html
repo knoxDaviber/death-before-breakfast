@@ -1,0 +1,7 @@
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:10px;background:#f7c81e;font:14px sans-serif}#a{display:grid;grid-template-columns:repeat(9,1fr);gap:8px}.plan{width:760px}.rl{fill:#fff;font:600 14px sans-serif}.ring{fill:#fff}.chalk{fill:none}</style><div id="a"></div><div id="b"></div>
+<script>onerror=(m,f,l)=>fetch('/log',{method:'POST',body:'ERROR '+m+' '+f+':'+l})</script>
+<script src="../engine.js"></script><script src="../text.js"></script><script src="../art.js"></script><script>
+let h='';for(const s of ['a','b','c'])for(const p of Engine.makeCase(s,8).people)h+='<div>'+Art.portrait(p,{k:s})+p.name+'</div>';a.innerHTML=h;
+const c=Engine.makeCase('a',7);b.innerHTML=Art.plan(c,{tokens:c.people.map(p=>({p:p.id,room:c.loc[p.id][4]})),body:true,searched:new Set([1,2])});
+fetch('/log',{method:'POST',body:JSON.stringify(Text.account(c,0)).slice(0,1500)})
+</script>
