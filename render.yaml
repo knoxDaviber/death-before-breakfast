@@ -1,0 +1,10 @@
+# One-click setup on Render: https://render.com/deploy?repo=https://github.com/knoxDaviber/death-before-breakfast
+services:
+  - type: web
+    name: death-before-breakfast
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: python3 --version
+    startCommand: python3 server.py
+    healthCheckPath: /

@@ -179,7 +179,7 @@ function notice(p) {
 }
 const canNet = /^https?:$/.test(location.protocol) && !/claude|github\.io$/.test(location.hostname);   /* those only host files, so no link between detectives */
 const home = () => location.origin + location.pathname;
-let how = 'solo'; const param = k => new URLSearchParams(location.search).get(k);
+const param = k => new URLSearchParams(location.search).get(k); let how = ['coop', 'race'].includes(param('how')) && canNet ? param('how') : 'solo';
 function cover() {
   app.className = '';
   const g = store.get('dbb-game'), rec = store.get('dbb-record') || { played: 0, solved: 0 }, inv = canNet && (param('room') || '').toUpperCase().slice(0, 5);
