@@ -178,6 +178,8 @@ function notice(p) {
   return `${p.tall === 'tall' ? 'Tall' : 'Short'}, with ${p.hair} hair. Wears a watch on the ${p.hand === 'left' ? 'right' : 'left'} wrist, so ${p.hand}-handed. ${p.smoke ? `${s} smoke${sm ? '' : 's'}.` : `${s} do${sm ? '' : 'es'} not smoke.`}`;
 }
 const canNet = /^https?:$/.test(location.protocol) && !/claude|github\.io$/.test(location.hostname);   /* those only host files, so no link between detectives */
+/* the page on github.io sends Together and Race to the copy that has a server */
+const far = /github\.io$/.test(location.hostname) && 'https://death-before-breakfast.onrender.com/';
 const home = () => location.origin + location.pathname;
 const param = k => new URLSearchParams(location.search).get(k); let how = ['coop', 'race'].includes(param('how')) && canNet ? param('how') : 'solo';
 function cover() {
@@ -190,11 +192,11 @@ function cover() {
   <h1>Death before breakfast</h1>
   <p>A cut-off house, a body, and a roomful of people with something to hide. You have until six in the morning.</p>
   ${inv ? `<form id="join"><h2 style="grid-column:1/-1">You are wanted on a case</h2>${nm}<div class="row"><button class="go">Join ${esc(inv)}</button>${btn(['home'], 'Start my own')}</div></form>` : `<form id="start">
-  ${canNet ? `<div class="pick" role="group" aria-label="How to play">${W.map(w => btn(['how', w[0]], w[1], `aria-pressed="${how === w[0]}"`)).join('')}</div>` : ''}<p class="how">${about[how]}</p>
-  ${how === 'solo' ? '' : nm}<label>Suspects<select id="size">${[[5,'5, a gentle start'],[6,'6, standard'],[7,'7, tangled'],[8,'8, fiendish']].map(o => `<option value="${o[0]}" ${o[0] === (rec.played ? 6 : 5) ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>
+  ${canNet || far ? `<div class="pick" role="group" aria-label="How to play">${W.map(w => btn(['how', w[0]], w[1], `aria-pressed="${how === w[0]}"`)).join('')}</div>` : ''}<p class="how">${about[how]}${far && how !== 'solo' ? ' This opens on a second server. It naps when nobody plays, so give it a minute.' : ''}</p>
+  ${far && how !== 'solo' ? `<div class="row">${btn(['far'], 'Gather the detectives', 'class="go"')}</div></form>` : `${how === 'solo' ? '' : nm}<label>Suspects<select id="size">${[[5,'5, a gentle start'],[6,'6, standard'],[7,'7, tangled'],[8,'8, fiendish']].map(o => `<option value="${o[0]}" ${o[0] === (rec.played ? 6 : 5) ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>
   <label>Case code<input type="text" id="code" maxlength="24" placeholder="Random" autocomplete="off"></label>
   <div class="row"><button class="go">${how === 'solo' ? 'Open a new case' : 'Gather the detectives'}</button>${how === 'solo' ? btn(['daily'], today ? `Today’s case: ${d.won ? 'solved' : 'closed'}` : 'Today’s case') : ''}${g?.v === 2 && !g.accuse && how === 'solo' ? btn(['resume'], g.net ? 'Rejoin your case' : 'Carry on') : ''}</div></form>
-  ${how !== 'solo' ? `<form id="join"><label>Or join a friend<input type="text" id="roomcode" maxlength="5" placeholder="Five characters" autocomplete="off" autocapitalize="characters"></label><div class="row" style="align-self:end;grid-column:auto"><button>Join</button></div></form>` : ''}`}
+  ${how !== 'solo' ? `<form id="join"><label>Or join a friend<input type="text" id="roomcode" maxlength="5" placeholder="Five characters" autocomplete="off" autocapitalize="characters"></label><div class="row" style="align-self:end;grid-column:auto"><button>Join</button></div></form>` : ''}`}`}
   ${rec.played ? `<p>${rec.solved} of ${rec.played} murderers caught.${d?.run > 1 && (today || d.day === dayCode(-1)) ? ` Today’s case solved ${d.run} days running.` : ''}</p>` : ''}</div>
   <div class="art">${coverArt()}</div></div></main>`;
 }
@@ -401,7 +403,7 @@ function joinRoom(room, cfg, keepState) {
   });
 }
 const DO = {
-  how: h => { const n = $('#name')?.value; if (n !== undefined) me.n = n.trim(); how = h; render(); }, home: () => { play(false); Net.leave(); C = null; try { history.replaceState(null, '', location.pathname); } catch {} render(); scrollTo(0, 0); },
+  far: () => { location.href = far + '?how=' + how; }, how: h => { const n = $('#name')?.value; if (n !== undefined) me.n = n.trim(); how = h; render(); }, home: () => { play(false); Net.leave(); C = null; try { history.replaceState(null, '', location.pathname); } catch {} render(); scrollTo(0, 0); },
   tile: (k, v) => { pickd[k] = v; render(); }, invite: () => sendText(home() + '?room=' + S.net.room, 'Invite link copied. Send it to your friends.'),
   again: () => Net.send({ t: 'new', ep: S.ep, cfg: { code: newCode(), size: S.size, mode: S.net.mode } }) || toast('Reconnecting. Try again in a moment.'),
   resume: () => { const g = store.get('dbb-game'); g.net ? joinRoom(g.net.room, null, g) : open(g); }, daily: () => { const day = dayCode(), d = store.get('dbb-daily'), g = store.get('dbb-game'); open(d?.day === day ? d.S : g?.v === 2 && !g.net && g.code === day && g.size === 6 ? g : fresh(day, 6)); }, new: () => DO.home(),
