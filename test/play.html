@@ -1,8 +1,8 @@
-<!DOCTYPE html><meta charset="utf-8"><title>Play test</title><body style="margin:0;display:flex"><script>const HID=Math.random().toString(36).slice(2);document.write('<img hidden src="http://127.0.0.1:8092/'+HID+'">');const LOG=s=>fetch('http://127.0.0.1:8092/',{method:'POST',mode:'no-cors',body:HID+'|t: '+s})</script><script>
+<!DOCTYPE html><meta charset="utf-8"><title>Play test</title><body style="margin:0;display:flex"><script>const HID=Math.random().toString(36).slice(2);document.write('<img hidden src="http://127.0.0.1:'+(+location.port+1)+'/'+HID+'">');const LOG=s=>fetch('http://127.0.0.1:'+(+location.port+1)+'/',{method:'POST',mode:'no-cors',body:HID+'|t: '+s});onerror=(m,f,l)=>LOG('ERROR in the test page: '+m+' line '+l).then(()=>LOG('done'))</script><script>
 /* Drives the real page inside a frame: ?mode=cover|mid|end|bot */
 const q=new URLSearchParams(location.search),mode=q.get('mode'),log=s=>LOG(mode+' '+s),zz=ms=>new Promise(r=>setTimeout(r,ms));
-const f=document.createElement('iframe');f.style.cssText=`border:0;width:${q.get('w')||innerWidth}px;height:${q.get('h')||innerHeight}px`;f.name='solo'+(q.get('sizes')||'');f.src='/index.html';document.body.append(f);
-if(mode!=='net')f.onload=()=>{setTimeout(()=>LOG('done'),900);const w=f.contentWindow;w.onerror=(m,s,l)=>log('ERROR '+m+' '+s+':'+l);const g=w.__game;if(!g)return log('no game object');
+const f=document.createElement('iframe');f.style.cssText=`border:0;width:${q.get('w')||innerWidth}px;height:${q.get('h')||innerHeight}px`;f.name='solo'+(q.get('sizes')||'');f.src='/index.html';document.body.append(f);if(mode==='bot')f.style.display='none';   /* the bot reads, nobody looks: skip the drawing */
+if(mode!=='net')f.onload=()=>{if(mode!=='phone')setTimeout(()=>LOG('done'),900);const w=f.contentWindow;w.onerror=(m,s,l)=>log('ERROR '+m+' '+s+':'+l);const g=w.__game;if(!g)return log('no game object');
 try{
 if(mode==='mid'||mode==='end'){g.open(g.fresh('raven-tide-1',6));const C=g.C;g.DO.search(C.scene);for(let p=0;p<C.size;p++)g.act('account',p);g.S.assist=true;const l=C.lies[0];g.act('confront',l.p,l.t);g.DO.cell(l.p,l.t);
  if(q.get('view')==='person')g.DO.view({kind:'person',id:0});
@@ -10,9 +10,30 @@ if(mode==='mid'||mode==='end'){g.open(g.fresh('raven-tide-1',6));const C=g.C;g.D
  w.document.querySelectorAll('.toast').forEach(t=>t.remove());
  if(q.get('theme'))w.document.documentElement.dataset.theme=q.get('theme');
  log(`${mode} width ${w.innerWidth} scrollWidth ${w.document.documentElement.scrollWidth}`)}
-if(mode==='early'){let ok=0,n=0;for(let i=0;i<60;i++){g.open(g.fresh('early'+i,7));const l=g.C.lies[0];g.act('account',l.p);g.act('confront',l.p,l.t);const u=g.K.used;g.act('confront',l.p,l.t);if(g.K.used!==u)log('charged twice');for(let p=0;p<7;p++)g.act('account',p);n++;if(!g.clashes(l.p,l.t).length)continue;g.act('confront',l.p,l.t);if(g.K.cracked.has(l.p+':'+l.t))ok++}log('challenged too early, then again with evidence: '+ok+' of '+n+' cracked');g.open(g.fresh('raven-tide-1',6));g.DO.search(g.C.scene);g.DO.view({kind:'accuse'});g.DO.tile('who',2);g.DO.tile('weapon',g.C.weapons[1].id);log('phone width '+w.innerWidth+' scroll '+w.document.documentElement.scrollWidth)}
-if(mode==='bot'){let n=0,bad=[],mx=0,sum=0,weak=0;const sizes=q.get('sizes').split(',').map(Number);for(const size of sizes)for(let i=0;i<40;i++){g.open(g.fresh('bot'+i,size));const C=g.C;
- g.act('search',C.scene);for(let p=0;p<size;p++)g.act('account',p);
+if(mode==='early'){w.eval("self.art={...Art};Art.portrait=Art.icon=Art.plan=()=>''");let ok=0,n=0;for(let i=0;i<60;i++){g.open(g.fresh('early'+i,7));const l=g.C.lies[0];g.act('account',l.p);g.act('confront',l.p,l.t);const u=g.K.used;g.act('confront',l.p,l.t);if(g.K.used!==u)log('charged twice');for(let p=0;p<7;p++)g.act('account',p);n++;if(!g.clashes(l.p,l.t).length)continue;g.act('confront',l.p,l.t);if(g.K.cracked.has(l.p+':'+l.t))ok++}log('challenged too early, then again with evidence: '+ok+' of '+n+' cracked');w.eval('Object.assign(Art,art)');g.open(g.fresh('raven-tide-1',6));g.DO.search(g.C.scene);g.DO.view({kind:'accuse'});g.DO.tile('who',2);g.DO.tile('weapon',g.C.weapons[1].id);log('phone width '+w.innerWidth+' scroll '+w.document.documentElement.scrollWidth)}
+if(mode==='phone'){const d=w.document,bad=[],ok=(t,m)=>{if(!t)bad.push(m)},box=e=>e.getBoundingClientRect(),frame=()=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFrame(r)));(async()=>{
+ const slim=w.innerWidth<=900;
+ for(const size of[5,8]){g.open(g.fresh('phone'+size,size));const C=g.C,fits=n=>ok(d.documentElement.scrollWidth<=w.innerWidth,size+' '+n+' is wider than the screen');fits('start');
+  g.DO.search(C.scene);for(let p=0;p<size;p++)g.act('account',p);for(const r of C.rooms)g.act('search',r.id);d.querySelectorAll('.toast').forEach(t=>t.remove());
+  g.DO.view({kind:'intro'});fits('grid');for(const s of d.querySelectorAll('.scroll'))ok(s.scrollWidth<=s.clientWidth+1,size+' a table is cut off');
+  for(const b of d.querySelectorAll('#app button'))if(box(b).width&&(box(b).height<43.5||box(b).width<24))bad.push(size+' small button '+b.textContent.slice(0,20)+' '+Math.round(box(b).width)+'x'+Math.round(box(b).height));
+  if(slim)for(const n of['Evidence','Accuse']){const b=[...d.querySelectorAll('.bar button')].find(b=>b.textContent.startsWith(n));ok(b&&box(b).bottom<=w.innerHeight&&box(b).top>0,n+' is not on screen')}
+  for(const v of[{kind:'evidence'},{kind:'accuse'},{kind:'person',id:0},{kind:'room',id:C.scene}]){g.DO.view(v);fits(v.kind)}
+  g.DO.view({kind:'intro'});const cells=[...d.querySelectorAll('.who-where tbody button')],i=cells.length-3;w.document.documentElement.style.scrollBehavior='auto';cells[i].scrollIntoView({block:'end'});const y=box(d.querySelector('.who-where')).top;cells[i].click();await frame();await zz(700);
+  const on=d.querySelector('.who-where .on'),sh=d.querySelector('#panel');ok(on,'nothing chosen');ok(slim?box(on).bottom<=box(sh).top+1&&box(on).top>=0:box(sh).top<w.innerHeight&&box(sh).bottom>0,size+' the chosen square and its details are not both visible');
+  if(slim){const t=d.querySelector('.who-where').offsetTop;d.querySelector('.shut').click();await frame();ok(!d.querySelector('.sheet')&&d.querySelector('.who-where').offsetTop===t,size+' closing moves the page')}}
+ /* hints: pay once, then the explanation is free */
+ g.open(g.fresh('hint1',6));const C=g.C;g.act('search',C.scene);for(let p=0;p<6;p++)g.act('account',p);let u=g.K.used;g.act('hint');const one=g.K.hints[0],paid=g.K.used-u;g.act('hint');ok(paid===20&&g.K.used-u===20&&g.K.hints[0]!==one&&g.K.hints.length===2,'hint steps '+paid+' '+(g.K.used-u));g.act('hint');ok(g.K.used-u===40,'a third press starts a new hint');
+ /* the daily case: one result a day, and the streak only grows from yesterday's win */
+ const L=w.localStorage,k='dbb-daily'+w.name,day=n=>{const x=new Date();x.setDate(x.getDate()+n);return`${x.getFullYear()}-${x.getMonth()+1}-${x.getDate()}`},win=right=>{const C=g.C;g.act('accuse',{who:right?C.killer:(C.killer+1)%6,weapon:C.weapon,time:C.tm,why:C.motives[0].id})},got=()=>JSON.parse(L.getItem(k));
+ L.setItem(k,JSON.stringify({day:day(-1),won:true,run:4}));g.DO.daily();g.act('account',0);g.DO.home();g.DO.daily();ok(g.K.accounts.size===1,'today’s case lost its progress');win(true);ok(got().run===5,'streak '+got().run);
+ g.open(g.fresh(day(0),6));win(false);ok(got().won&&got().run===5,'a replay changed the result');g.DO.daily();ok(d.querySelector('.paper'),'today’s result does not reopen');
+ L.setItem(k,JSON.stringify({day:day(-2),won:true,run:4}));g.open(g.fresh(day(0),6));win(true);ok(got().run===1,'a missed day kept the streak');L.removeItem(k);
+ g.open(g.fresh('wrong',6));win(false);ok(/is innocent\. .{15,}/.test(d.querySelector('.lead').textContent),'no reason for the wrong name');
+ g.DO.sound();ok(w.eval('Sound.on'),'rain does not start');g.DO.sound();
+ log(w.innerWidth+'x'+w.innerHeight+(bad.length?': PROBLEMS '+bad.join(' | '):': all good'))})().catch(e=>log('THROW '+e+' '+(e.stack||'').slice(0,300))).finally(()=>LOG('done'))}
+if(mode==='bot'){w.eval("Art.portrait=Art.icon=Art.plan=()=>''");let n=0,bad=[],mx=0,sum=0,weak=0;const sizes=q.get('sizes').split(',').map(Number);for(const size of sizes)for(let i=+q.get('from')||0,end=i+(+q.get('n')||10);i<end;i++){const C=w.Engine.makeCase('bot'+i,size),st=g.fresh('bot'+i,size);
+ st.log=[['search',C.scene],...Array.from({length:size},(_,p)=>['account',p])].map(a=>({a,by:''}));g.open(st);
  // challenge everyone the visible testimony contradicts, exactly as a player could
  for(let pass=0;pass<2;pass++)for(let p=0;p<size;p++)for(let t=0;t<C.tf;t++)if(g.clashes(p,t).length)g.act('confront',p,t);
  for(const r of C.proof)if(r.why.length){const s=g.reason(r);if(/alibi for the murder\.$/.test(s)){weak++;bad.push('weak '+size+'/bot'+i)}}
@@ -32,19 +53,20 @@ if(mode==='net'){f.remove();(async()=>{const mk=(n,url)=>new Promise(res=>{const
 const until=async(f,ms=7000)=>{const t=Date.now();while(!f()){if(Date.now()-t>ms)throw Error('timeout '+f);await zz(10)}};const same=(a,b)=>JSON.stringify(a.__game.S.log)===JSON.stringify(b.__game.S.log)&&a.__game.K.used===b.__game.K.used;
 const go=async(how,tag)=>{const a=await mk(tag+'a','/');a.__game.DO.how(how);const d=a.document;d.getElementById('name').value='Ada';d.getElementById('code').value='net-'+tag;d.getElementById('size').value='7';d.getElementById('start').requestSubmit();await until(()=>a.__game.C&&a.Net?.on!==false);const room=a.location.search.slice(6);
  const j=async(n,nm)=>{const w=await mk(tag+n,'/?room='+room);w.document.getElementById('name').value=nm;w.document.getElementById('join').requestSubmit();await until(()=>w.__game.C);return w};return[a,await j('b','<i>Bo</i>'),await j('c','Cy'),room]};
-{const[a,b,c,room]=await go('coop','k'+Math.floor(Math.random()*1e6)),W=[a,b,c],G=a.__game.C;log('coop: same case '+(b.__game.C.killer===G.killer&&c.__game.C.house===G.house));
+const only=n=>!q.get('only')||q.get('only')===n;   /* net runs whole, or one part per page: coop, race, code */
+if(only('coop')){const[a,b,c,room]=await go('coop','k'+Math.floor(Math.random()*1e6)),W=[a,b,c],G=a.__game.C;log('coop: same case '+(b.__game.C.killer===G.killer&&c.__game.C.house===G.house));
  // everybody acts at once, including duplicates
  W.forEach((w,i)=>{w.__game.act('search',G.scene);for(let p=0;p<7;p++)w.__game.act('account',(p+i)%7)});await until(()=>W.every(w=>w.__game.K.accounts.size===7&&w.__game.K.searched.size===1));await zz(300);
  log('coop: simultaneous duplicates cost once '+(a.__game.K.used===85)+' in step '+(same(a,b)&&same(b,c)));
  b.__game.act('say','<img src=x onerror=alert(1)> it was the cook');b.__game.DO.view({kind:'person',id:2});await until(()=>/it was the cook/.test(a.document.getElementById('feed').textContent)&&a.document.querySelector('.cast u'));log('coop: chat is plain text '+!a.document.querySelector('#feed img')+', name safe '+!a.document.querySelector('.team span i+i')+', marker shown');
  const l=G.lies[0];c.__game.act('confront',l.p,l.t);await until(()=>W.every(w=>w.__game.K.cracked.size===1));
- await fetch('/forget?'+room);b.eval('Net.drop()');await zz(1);a.eval('Net.drop()');c.eval('Net.drop()');await until(()=>W.every(w=>w.eval('Net.on')&&w.eval('Net.who').filter(p=>p.on).length===3),9000);log('coop: server restart, notes kept '+(same(a,c)&&a.__game.K.used===90));
+ await fetch('/forget?'+room);b.eval('Net.drop()');await zz(1);a.eval('Net.drop()');c.eval('Net.drop()');if(W.some(w=>w.eval('Net.on')))throw Error('still linked');await until(()=>W.every(w=>w.eval('Net.on')&&w.eval('Net.who').filter(p=>p.on).length===3),9000);log('coop: server restart, notes kept '+(same(a,c)&&a.__game.K.used===90));
  b.__game.act('mark',1,'suspect');await until(()=>c.__game.S.marks[1]==='suspect');
  if(q.get('stop'))return LOG('done');
  a.__game.act('accuse',{who:G.killer,weapon:G.weapon,time:G.tm,why:G.motives[0].id});await until(()=>W.every(w=>w.document.querySelector('.paper')));log('coop: verdict on all three screens');
  c.__game.DO.again();await until(()=>W.every(w=>w.__game.S.ep===2&&w.__game.C.house&&!w.__game.S.accuse&&w.__game.S.code===c.__game.S.code));log('coop: next case together '+a.__game.S.code)}
-{const[a,b,c]=await go('race','r'+Math.floor(Math.random()*1e6)),G=a.__game.C;a.__game.act('account',0);await until(()=>a.__game.K.accounts.size===1);await until(()=>/10 min/.test(b.document.querySelector('.team').textContent));log('race: private notes '+(b.__game.K.accounts.size===0)+', progress seen');
+if(only('race')){const[a,b,c]=await go('race','r'+Math.floor(Math.random()*1e6)),G=a.__game.C;a.__game.act('account',0);await until(()=>a.__game.K.accounts.size===1);await until(()=>/10 min/.test(b.document.querySelector('.team').textContent));log('race: private notes '+(b.__game.K.accounts.size===0)+', progress seen');
  const x={weapon:G.weapon,time:G.tm,why:G.motives[0].id};c.__game.act('accuse',{who:(G.killer+1)%7,...x});await zz(150);b.__game.act('accuse',{who:G.killer,...x});await zz(150);a.__game.act('accuse',{who:G.killer,...x});await until(()=>/Won/.test(a.document.querySelector('.race')?.textContent||''));await zz(200);log('race: '+a.document.querySelector('.race').innerText.replace(/\n+/g,' '))}
-{const w=await mk('n'+Math.random(),'/?room=QQQQQ');w.document.getElementById('join').requestSubmit();await until(()=>w.document.querySelector('.toast'));log('wrong code: '+w.document.querySelector('.toast').innerText)}
+if(only('code')){const w=await mk('n'+Math.random(),'/?room=QQQQQ');w.document.getElementById('join').requestSubmit();await until(()=>w.document.querySelector('.toast'));log('wrong code: '+w.document.querySelector('.toast').innerText)}
 })().then(()=>LOG('done')).catch(e=>log(': FAILED '+e+' '+(e.stack||'').slice(0,200)))}
 </script>

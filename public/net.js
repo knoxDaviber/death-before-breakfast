@@ -16,6 +16,6 @@ function connect() {
 function join(code, h) { leave(); room = code; hooks = h; connect(); }
 function leave() { const s = ws; ws = null; clearTimeout(retry); s?.close(); room = null; N.on = false; N.who = []; }
 const send = o => ws?.readyState === 1 && N.on && (ws.send(JSON.stringify(o)), true);
-Object.assign(N, { join, leave, send, drop: () => ws?.close() }); Object.defineProperty(N, 'room', { get: () => room });
+Object.assign(N, { join, leave, send, drop: () => { N.on = false; ws?.close(); } }); Object.defineProperty(N, 'room', { get: () => room });
 return N;
 })();

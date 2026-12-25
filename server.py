@@ -8,7 +8,8 @@ import asyncio, base64, hashlib, json, os, re, socket, struct, sys, time
 from urllib.parse import urlsplit, parse_qs
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'public')
-TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8'}
+TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+         '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json'}
 FILES = {'/' + f: os.path.join(ROOT, f) for f in os.listdir(ROOT) if os.path.splitext(f)[1] in TYPES}
 FILES['/'] = os.path.join(ROOT, 'index.html')
 MAX_MSG, MAX_ROOMS, MAX_LOG, SEATS, KEEP = 65536, 2000, 800, 6, 3 * 3600

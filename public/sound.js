@@ -22,5 +22,8 @@ function thunder() { const s = ac.createBufferSource(), q = ac.createBiquadFilte
 function sting() { if (!on) return; [[196, 0], [233, .02], [277, .04], [98, .06]].forEach(([f, d]) => { const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime + d; o.type = 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(.25, t); v.gain.exponentialRampToValueAtTime(.001, t + 2.2); o.connect(v).connect(master); o.start(t); o.stop(t + 2.3); }); }
 function tick() { if (!on) return; const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime; o.frequency.value = 880; v.gain.setValueAtTime(.12, t); v.gain.exponentialRampToValueAtTime(.001, t + .15); o.connect(v).connect(master); o.start(t); o.stop(t + .16); }
 let on = false;
+/* phones silence the page after a call or a locked screen: wake it on the next press, and rest while hidden */
+addEventListener('pointerdown', () => { if (on && ac.state !== 'running') ac.resume(); });
+document.addEventListener('visibilitychange', () => { if (on) document.hidden ? ac.suspend() : ac.resume(); });
 return { tick, toggle() { on = !on; on ? start() : stop(); return on; }, sting, get on() { return on; } };
 })();

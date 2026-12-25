@@ -3,3 +3,4 @@ __pycache__/
 .ff*/
 test/*.png
 test/log.txt
+test/.log.*

@@ -1,4 +1,4 @@
-<!DOCTYPE html><meta charset="utf-8"><title>Engine test</title><body><script>const HID=Math.random().toString(36).slice(2);document.write('<img hidden src="http://127.0.0.1:8092/'+HID+'">');const LOG=s=>fetch('http://127.0.0.1:8092/',{method:'POST',mode:'no-cors',body:HID+'|t: '+s})</script><pre id="o"></pre>
+<!DOCTYPE html><meta charset="utf-8"><title>Engine test</title><body><script>const HID=Math.random().toString(36).slice(2);document.write('<img hidden src="http://127.0.0.1:'+(+location.port+1)+'/'+HID+'">');const LOG=s=>fetch('http://127.0.0.1:'+(+location.port+1)+'/',{method:'POST',mode:'no-cors',body:HID+'|t: '+s})</script><pre id="o"></pre>
 <script>const send=s=>{document.getElementById('o').textContent+=s+'\n';return LOG(s)};onerror=(m,f,l)=>send('ERROR '+m+' '+f+':'+l)</script>
 <script src="../engine.js"></script>
 <script>

@@ -1,6 +1,6 @@
-"""Starts the real server plus a test page and a tiny log catcher. Usage: run_test.py SECONDS"""
+"""Starts the real server plus a test page and a tiny log catcher. Usage: run_test.py SECONDS PORT"""
 import asyncio,sys,os,http.server,threading
-H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(H,'..')); os.environ['PORT']='8091'
+H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(H,'..')); port=int(sys.argv[2]); os.environ['PORT']=str(port)
 import server
 for f in ('play.html','engine.html','art.html'): server.FILES['/test/'+f]=os.path.join(H,f)
 held={}
@@ -18,7 +18,7 @@ class L(http.server.BaseHTTPRequestHandler):
         if ': done' in t or ': FAILED' in t: held.setdefault(t.split('|')[0],threading.Event()).set()
         s.send_response(204); s.end_headers()
     def log_message(s,*a): pass
-threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1',8092),L).serve_forever,daemon=True).start()
+threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1',port+1),L).serve_forever,daemon=True).start()
 async def m():
     try: await asyncio.wait_for(server.main(),float(sys.argv[1]))
     except asyncio.TimeoutError: pass
